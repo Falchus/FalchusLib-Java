@@ -2,44 +2,35 @@ package com.falchus.lib.storage.serializer.json;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
-import org.json.simple.JSONArray;
+import com.falchus.lib.utils.JsonUtils;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
 
-public class JsonArraySerializer<T> extends JsonSerializer<T, JSONArray> {
+public class JsonArraySerializer<T> extends JsonSerializer<T, JsonArray> {
 	
 	@Override
 	public String serialize(T value) {
-		return to(value).toJSONString();
+		return to(value).toString();
 	}
 	
 	@Override
 	public T deserialize(String content) {
 		if (content == null || content.isBlank()) {
-			return from(new JSONArray());
+			return from(new JsonArray());
 		}
-		
-		try {
-			Object raw = parser.parse(content);
-			if (raw instanceof JSONArray json) {
-				return from(json);
-			}
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-		return from(new JSONArray());
+		return from(JsonParser.parseString(content).getAsJsonArray());
+	}
+	
+	@Override
+	public JsonArray to(T value) {
+		return JsonUtils.toJsonArray((Collection<?>) value);
 	}
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public JSONArray to(T value) {
-		JSONArray json = new JSONArray();
-		json.addAll((Collection<?>) value);
-		return json;
-	}
-	
-	@SuppressWarnings("unchecked")
-	@Override
-	public T from(JSONArray json) {
-		return (T) new ArrayList<>(json);
+	public T from(JsonArray json) {
+		return (T) new ArrayList<>(gson.fromJson(json, List.class));
 	}
 }
