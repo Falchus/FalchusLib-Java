@@ -10,8 +10,11 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import com.falchus.lib.minecraft.spigot.FalchusLibMinecraftSpigot;
+import com.falchus.lib.minecraft.spigot.packets.wrapper.entity.PacketEntity;
+import com.falchus.lib.minecraft.spigot.packets.wrapper.entity.WrappedPacketOutEntityHeadRotation;
+import com.falchus.lib.minecraft.spigot.packets.wrapper.entity.WrappedPacketOutEntityTeleport;
 import com.falchus.lib.minecraft.spigot.task.SpigotTask;
-import com.falchus.lib.minecraft.spigot.utils.EntityUtils;
+import com.falchus.lib.minecraft.spigot.utils.PlayerUtils;
 import com.falchus.lib.minecraft.spigot.utils.ServerUtils;
 import com.falchus.lib.minecraft.spigot.utils.WorldUtils;
 import com.falchus.lib.minecraft.spigot.utils.version.VersionProvider;
@@ -132,40 +135,47 @@ public class EntityPlayerBuilder {
 			plugin.getEntityPlayerListener().players.put(uuid, entityPlayer);
 			
 			if (lookAtPlayer) {
+				Location base = location != null ? location.clone() : null;
 				new SpigotTask() {
 					@Override
 					protected void onRun(int tick) {
-						org.bukkit.entity.Entity entity = entityPlayer.getBukkitEntity();
-						if (entity == null || !entity.isValid()) {
+						if (base == null || base.getWorld() == null) {
 							end();
 							return;
 						}
 						
 						Player nearest = null;
 						double nearestDist = Double.MAX_VALUE;
-						
-						for (Player player : entity.getWorld().getPlayers()) {
-						    double dist = player.getLocation().distanceSquared(entity.getLocation());
+						for (Player player : base.getWorld().getPlayers()) {
+						    double dist = player.getLocation().distanceSquared(base);
 						    if (dist < nearestDist) {
 						        nearestDist = dist;
 						        nearest = player;
 						    }
 						}
+						if (nearest == null) return;
 						
-						if (nearest != null) {
-							Location from = entity.getLocation().add(0, 1.6, 0);
-							Location to = nearest.getLocation().add(0, 1.6, 0);
-							
-							double dx = to.getX() - from.getX();
-							double dy = to.getY() - from.getY();
-							double dz = to.getZ() - from.getZ();
-							
-							double distanceXZ = Math.sqrt(dx * dx + dz * dz);
-							
-							float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-							float pitch = (float) -Math.toDegrees(Math.atan2(dy, distanceXZ));
-							EntityUtils.setYawPitch(entityPlayer, yaw, pitch);
-						}
+			            Location from = base.clone().add(0, 1.62, 0);
+			            Location to = nearest.getLocation().clone().add(0, 1.62, 0);
+			            double dx = to.getX() - from.getX();
+			            double dy = to.getY() - from.getY();
+			            double dz = to.getZ() - from.getZ();
+			            double xz = Math.sqrt(dx * dx + dz * dz);
+
+			            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			            float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.max(0.01, xz)));
+			            entityPlayer.setLocation(base.getX(), base.getY(), base.getZ(), yaw, pitch);
+			            
+			            PacketEntity headPacket = new WrappedPacketOutEntityHeadRotation(entityPlayer, (byte) (yaw * 256.0F / 360.0F));
+			            PacketEntity teleportPacket = new WrappedPacketOutEntityTeleport(entityPlayer);
+			            
+			            double viewDistance = Bukkit.getViewDistance() * Bukkit.getViewDistance();
+			            for (Player player : base.getWorld().getPlayers()) {
+			                if (player.getLocation().distanceSquared(base) <= viewDistance) {
+			                	PlayerUtils.sendPacket(player, headPacket);
+			                	PlayerUtils.sendPacket(player, teleportPacket);
+			                }
+			            }
 					}
 				}.runTimer(100, TimeUnit.MILLISECONDS);
 			}
