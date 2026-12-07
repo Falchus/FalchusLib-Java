@@ -6,6 +6,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import com.falchus.lib.minecraft.utils.Server;
 import com.falchus.lib.minecraft.utils.messaging.BungeeMessaging;
@@ -103,8 +104,8 @@ public class BungeeMessagingAdapterVelocity implements BungeeMessagingAdapter {
 	}
 	
 	@Override
-	public void connect(@NonNull String name, @NonNull String server) {
-		Player player = plugin.getProxy().getPlayer(name).orElse(null);
+	public void connect(@NonNull UUID uuid, @NonNull String server) {
+		Player player = plugin.getProxy().getPlayer(uuid).orElse(null);
 		if (player == null) return;
 		
 		plugin.getProxy().getServer(server).ifPresent(s -> player.createConnectionRequest(s).fireAndForget());

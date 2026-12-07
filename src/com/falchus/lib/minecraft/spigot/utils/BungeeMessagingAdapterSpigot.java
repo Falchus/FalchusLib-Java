@@ -3,6 +3,7 @@ package com.falchus.lib.minecraft.spigot.utils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -99,8 +100,8 @@ public class BungeeMessagingAdapterSpigot implements BungeeMessagingAdapter, Lis
 	}
 	
 	@Override
-	public void connect(@NonNull String name, @NonNull String server) {
-		Player player = Bukkit.getPlayerExact(name);
+	public void connect(@NonNull UUID uuid, @NonNull String server) {
+		Player player = Bukkit.getPlayer(uuid);
 		if (player == null) return;
 		
 		ByteArrayDataOutput out = ByteStreams.newDataOutput();

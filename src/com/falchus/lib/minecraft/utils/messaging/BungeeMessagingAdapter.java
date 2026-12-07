@@ -1,6 +1,7 @@
 package com.falchus.lib.minecraft.utils.messaging;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.falchus.lib.minecraft.utils.Server;
 
@@ -10,7 +11,7 @@ public interface BungeeMessagingAdapter {
 	
 	void execute(@NonNull String command);
 	
-	void connect(@NonNull String name, @NonNull String server);
+	void connect(@NonNull UUID uuid, @NonNull String server);
 	
 	List<Server> getServers();
 	
