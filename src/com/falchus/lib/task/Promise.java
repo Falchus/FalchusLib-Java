@@ -18,12 +18,13 @@ public class Promise<T> extends CompletableFuture<T> {
 	
 	public static <T> Promise<T> from(@NonNull CompletionStage<T> stage) {
 		Promise<T> promise = new Promise<>();
-		stage.whenComplete((v, t) -> {
+		stage.toCompletableFuture().handle((v, t) -> {
 			if (t != null) {
 				promise.completeExceptionally(t);
 			} else {
 				promise.complete(v);
 			}
+			return null;
 		});
 		return promise;
 	}
@@ -34,11 +35,11 @@ public class Promise<T> extends CompletableFuture<T> {
 		return promise;
 	}
 	
-	public static Promise<Void> allOf(Promise<?>... promises) {
+	public static Promise<Void> allOf(@NonNull Promise<?>... promises) {
 		return from(CompletableFuture.allOf(promises));
 	}
 	
-	public static Promise<Object> anyOf(Promise<?>... promises) {
+	public static Promise<Object> anyOf(@NonNull Promise<?>... promises) {
 		return from(CompletableFuture.anyOf(promises));
 	}
 	
@@ -50,10 +51,6 @@ public class Promise<T> extends CompletableFuture<T> {
 		Promise<T> promise = new Promise<>();
 		promise.completeExceptionally(t);
 		return promise;
-	}
-	
-	public static <T> Promise<T> supplyAsync(@NonNull Supplier<T> supplier) {
-		return supplyAsync(supplier, async);
 	}
 	
 	public static <T> Promise<T> supplyAsync(@NonNull Supplier<T> supplier, @NonNull Executor executor) {
@@ -68,6 +65,10 @@ public class Promise<T> extends CompletableFuture<T> {
 		return promise;
 	}
 	
+	public static <T> Promise<T> supplyAsync(@NonNull Supplier<T> supplier) {
+		return supplyAsync(supplier, async);
+	}
+	
 	public static Promise<Void> runAsync(@NonNull Runnable runnable, @NonNull Executor executor) {
 		return supplyAsync(() -> {
 			runnable.run();
@@ -79,36 +80,94 @@ public class Promise<T> extends CompletableFuture<T> {
 		return runAsync(runnable, async);
 	}
 	
-	@SuppressWarnings("unchecked")
+	@Override
+	public <U> Promise<U> thenApplyAsync(@NonNull Function<? super T, ? extends U> function, @NonNull Executor executor) {
+		return from(super.thenApplyAsync(function, executor));
+	}
+
+	@Override
+	public <U> Promise<U> thenApplyAsync(@NonNull Function<? super T, ? extends U> function) {
+		return thenApplyAsync(function, async);
+	}
+
 	@Override
 	public <U> Promise<U> thenApply(@NonNull Function<? super T, ? extends U> function) {
-		return (Promise<U>) thenApplyAsync(function, sync);
+		return thenApplyAsync(function, sync);
 	}
-	
+
+	@Override
+	public Promise<Void> thenAcceptAsync(@NonNull Consumer<? super T> action, @NonNull Executor executor) {
+		return from(super.thenAcceptAsync(action, executor));
+	}
+
+	@Override
+	public Promise<Void> thenAcceptAsync(@NonNull Consumer<? super T> action) {
+		return thenAcceptAsync(action, async);
+	}
+
 	@Override
 	public Promise<Void> thenAccept(@NonNull Consumer<? super T> action) {
-		return (Promise<Void>) thenAcceptAsync(action, sync);
+		return thenAcceptAsync(action, sync);
 	}
-	
+
+	@Override
+	public Promise<Void> thenRunAsync(@NonNull Runnable action, @NonNull Executor executor) {
+		return from(super.thenRunAsync(action, executor));
+	}
+
+	@Override
+	public Promise<Void> thenRunAsync(@NonNull Runnable action) {
+		return thenRunAsync(action, async);
+	}
+
 	@Override
 	public Promise<Void> thenRun(@NonNull Runnable action) {
-		return (Promise<Void>) thenRunAsync(action, sync);
+		return thenRunAsync(action, sync);
 	}
-	
+
+	@Override
+	public <U> Promise<U> thenComposeAsync(@NonNull Function<? super T, ? extends CompletionStage<U>> function, @NonNull Executor executor) {
+		return from(super.thenComposeAsync(function, executor));
+	}
+
+	@Override
+	public <U> Promise<U> thenComposeAsync(@NonNull Function<? super T, ? extends CompletionStage<U>> function) {
+		return thenComposeAsync(function, async);
+	}
+
 	@Override
 	public <U> Promise<U> thenCompose(@NonNull Function<? super T, ? extends CompletionStage<U>> function) {
-		return (Promise<U>) thenComposeAsync(function, sync);
+		return thenComposeAsync(function, sync);
 	}
-	
-	@SuppressWarnings("unchecked")
+
 	@Override
-    public <U, V> Promise<V> thenCombine(@NonNull CompletionStage<? extends U> other, @NonNull BiFunction<? super T, ? super U, ? extends V> fn) {
-        return (Promise<V>) thenCombineAsync(other, fn, sync);
-    }
-	
+	public <U, V> Promise<V> thenCombineAsync(@NonNull CompletionStage<? extends U> other, @NonNull BiFunction<? super T, ? super U, ? extends V> fn, @NonNull Executor executor) {
+		return from(super.thenCombineAsync(other, fn, executor));
+	}
+
+	@Override
+	public <U, V> Promise<V> thenCombineAsync(@NonNull CompletionStage<? extends U> other, @NonNull BiFunction<? super T, ? super U, ? extends V> fn) {
+		return thenCombineAsync(other, fn, async);
+	}
+
+	@Override
+	public <U, V> Promise<V> thenCombine(@NonNull CompletionStage<? extends U> other, @NonNull BiFunction<? super T, ? super U, ? extends V> fn) {
+		return thenCombineAsync(other, fn, sync);
+	}
+
+	@Override
+	public Promise<T> whenCompleteAsync(@NonNull BiConsumer<? super T, ? super Throwable> action, @NonNull Executor executor) {
+		return from(super.whenCompleteAsync(action, executor));
+	}
+
+	@Override
+	public Promise<T> whenCompleteAsync(@NonNull BiConsumer<? super T, ? super Throwable> action) {
+		return whenCompleteAsync(action, async);
+	}
+
 	@Override
 	public Promise<T> whenComplete(@NonNull BiConsumer<? super T, ? super Throwable> action) {
-		return (Promise<T>) whenCompleteAsync(action, sync);
+		return whenCompleteAsync(action, sync);
 	}
 	
 	@Override
