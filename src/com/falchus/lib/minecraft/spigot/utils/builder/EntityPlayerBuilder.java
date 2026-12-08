@@ -86,7 +86,7 @@ public class EntityPlayerBuilder {
 	/**
 	 * Builds and returns the final EntityPlayer.
 	 */
-	public Object build() {
+	public Entity build() {
 		try {
 			Object server = ServerUtils.getMcServer();
 			
