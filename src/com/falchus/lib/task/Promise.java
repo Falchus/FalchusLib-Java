@@ -34,6 +34,14 @@ public class Promise<T> extends CompletableFuture<T> {
 		return promise;
 	}
 	
+	public static Promise<Void> allOf(Promise<?>... promises) {
+		return from(CompletableFuture.allOf(promises));
+	}
+	
+	public static Promise<Object> anyOf(Promise<?>... promises) {
+		return from(CompletableFuture.anyOf(promises));
+	}
+	
 	public static <T> Promise<T> completedFuture(T value) {
 		return of(value);
 	}
