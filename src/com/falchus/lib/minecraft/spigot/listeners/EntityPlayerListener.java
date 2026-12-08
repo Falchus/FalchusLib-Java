@@ -9,9 +9,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 
 import com.falchus.lib.minecraft.spigot.FalchusLibMinecraftSpigot;
+import com.falchus.lib.minecraft.spigot.events.player.PlayerPacketInEvent;
+import com.falchus.lib.minecraft.spigot.packets.wrapper.use.PacketUseEntity;
+import com.falchus.lib.minecraft.spigot.task.SpigotTask;
 import com.falchus.lib.minecraft.spigot.wrapper.world.entity.Entity;
 
 public class EntityPlayerListener implements Listener {
@@ -26,16 +28,18 @@ public class EntityPlayerListener implements Listener {
 	}
 	
 	@EventHandler
-	public void onPlayerInteractAtEntity(PlayerInteractAtEntityEvent event) {
-		if (!(event.getRightClicked() instanceof Player player)) return;
-		UUID uuid = player.getUniqueId();
+	public void onPlayerPacketIn(PlayerPacketInEvent event) {
+		if (!(event.getPacket() instanceof PacketUseEntity packet)) return;
+		if (packet.getAction() != PacketUseEntity.Action.INTERACT_AT && packet.getAction() != PacketUseEntity.Action.ATTACK) return;
 		
-		if (players.containsKey(uuid)) {
-			Consumer<Player> action = actions.get(uuid);
-			if (action != null) {
-				event.setCancelled(true);
-				action.accept(event.getPlayer());
-			}
+		for (Map.Entry<UUID, Entity> entry : players.entrySet()) {
+			if (entry.getValue().getId() != packet.getEntityId()) continue;
+			Consumer<Player> action = actions.get(entry.getKey());
+			if (action == null) return;
+			
+			event.setCancelled(true);
+			SpigotTask.of(() -> action.accept(event.getPlayer())).run();
+			break;
 		}
 	}
 }
