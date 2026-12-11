@@ -84,87 +84,93 @@ public class HTTPRequest {
 	}
 	
 	public static Promise<HTTPResponse> request(@NonNull String method, @NonNull String url, Map<String, String> headers, String body) {
-		Proxy proxy = requestProxy.get();
-		return Promise.supplyAsync(() -> {
-			if (proxy != null) requestProxy.set(proxy);
-			try {
-				Builder builder = HttpRequest.newBuilder()
-						.uri(URI.create(url));
-				
-				if (headers != null) {
-					headers.forEach(builder::header);
-				}
-				
-				String m = method.toUpperCase();
-				String activeEtag = etags.get(url);
-				
-				BodyPublisher publisher = body == null
-						? BodyPublishers.noBody()
-						: BodyPublishers.ofString(body);
-				switch (m) {
-					case "POST":
-						builder.POST(publisher);
-						break;
-					case "PUT":
-						if (activeEtag != null) builder.header("If-Match", activeEtag);
-						builder.PUT(publisher);
-						break;
-					case "DELETE":
-						if (activeEtag != null) builder.header("If-Match", activeEtag);
-						builder.method("DELETE", publisher);
-						break;
-					case "HEAD":
-						builder.HEAD();
-						break;
-						
-					case "GET":
-					default:
-						if (activeEtag != null) builder.header("If-None-Match", activeEtag);
-						builder.GET();
-						break;
-				}
-				
-				long start = System.nanoTime();
-				HttpResponse<String> response = client.send(builder.build(), BodyHandlers.ofString());
-				long latencyMs = (System.nanoTime() - start) / 1_000_000;
-				int code = response.statusCode();
-				String responseBody = response.body();
+		try {
+			Builder builder = HttpRequest.newBuilder()
+					.uri(URI.create(url));
 
-				if (code == 304) {
-					return new HTTPResponse(response, latencyMs, cache.getOrDefault(url, "{}"));
-				}
-
-				if (code >= 200 && code < 300) {
-					if (m.equals("GET") || m.equals("PUT")) {
-						String etag = response.headers().map().entrySet().stream()
-							.filter(entry -> entry.getKey().equalsIgnoreCase("etag"))
-							.map(entry -> entry.getValue().getFirst())
-							.findFirst()
-							.orElse(null);
-						if (etag == null && responseBody != null) {
-							Matcher matcher = etagJsonPattern.matcher(responseBody);
-							if (matcher.find()) {
-								etag = matcher.group(1);
-							}
-						}
-						
-						if (etag != null) {
-							etags.put(url, etag);
-							cache.put(url, responseBody);
-						}
-					} else if (m.equals("DELETE")) {
-						etags.remove(url);
-						cache.remove(url);
-					}
-				}
-
-				return new HTTPResponse(response, latencyMs);
-			} catch (Exception e) {
-				e.printStackTrace();
-				return null;
-			} finally {
-				requestProxy.remove();
+			if (headers != null) {
+				headers.forEach(builder::header);
 			}
-		});
+
+			String m = method.toUpperCase();
+			String activeEtag = etags.get(url);
+
+			BodyPublisher publisher = body == null
+					? BodyPublishers.noBody()
+					: BodyPublishers.ofString(body);
+			switch (m) {
+				case "POST":
+					builder.POST(publisher);
+					break;
+				case "PUT":
+					if (activeEtag != null) builder.header("If-Match", activeEtag);
+					builder.PUT(publisher);
+					break;
+				case "DELETE":
+					if (activeEtag != null) builder.header("If-Match", activeEtag);
+					builder.method("DELETE", publisher);
+					break;
+				case "HEAD":
+					builder.HEAD();
+					break;
+
+				case "GET":
+				default:
+					if (activeEtag != null) builder.header("If-None-Match", activeEtag);
+					builder.GET();
+					break;
+			}
+
+			long start = System.nanoTime();
+			return Promise.from(client.sendAsync(builder.build(), BodyHandlers.ofString())
+					.handle((response, error) -> {
+						if (error != null) {
+							error.printStackTrace();
+							return null;
+						}
+
+						try {
+							long latencyMs = (System.nanoTime() - start) / 1_000_000;
+							int code = response.statusCode();
+							String responseBody = response.body();
+
+							if (code == 304) {
+								return new HTTPResponse(response, latencyMs, cache.getOrDefault(url, "{}"));
+							}
+
+							if (code >= 200 && code < 300) {
+								if (m.equals("GET") || m.equals("PUT")) {
+									String etag = response.headers().map().entrySet().stream()
+										.filter(entry -> entry.getKey().equalsIgnoreCase("etag"))
+										.map(entry -> entry.getValue().getFirst())
+										.findFirst()
+										.orElse(null);
+									if (etag == null && responseBody != null) {
+										Matcher matcher = etagJsonPattern.matcher(responseBody);
+										if (matcher.find()) {
+											etag = matcher.group(1);
+										}
+									}
+
+									if (etag != null) {
+										etags.put(url, etag);
+										cache.put(url, responseBody);
+									}
+								} else if (m.equals("DELETE")) {
+									etags.remove(url);
+									cache.remove(url);
+								}
+							}
+
+							return new HTTPResponse(response, latencyMs);
+						} catch (Exception e) {
+							e.printStackTrace();
+							return null;
+						}
+					}));
+		} catch (Exception e) {
+			e.printStackTrace();
+			return Promise.of(null);
+		}
 	}
 }
