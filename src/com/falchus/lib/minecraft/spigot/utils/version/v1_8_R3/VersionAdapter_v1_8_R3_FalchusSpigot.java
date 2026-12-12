@@ -12,39 +12,47 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.lang.reflect.Method;
+import java.util.concurrent.CompletableFuture;
 
 @FieldDefaults(level = AccessLevel.PROTECTED)
 public class VersionAdapter_v1_8_R3_FalchusSpigot extends VersionAdapter {
 
+	String packageShaded = "com.falchus.spigot.shaded.";
+	
+	Class<?> taskPriority;
+	
 	Method world_falchusSpigot;
 	Class<?> world$falchusSpigot;
 	Method world$falchusSpigot_getChunkAtAsync;
 
 	public VersionAdapter_v1_8_R3_FalchusSpigot() {
 		try {
+			taskPriority = ReflectionUtils.getClass(packageShaded + TaskPriority.class.getName());
+			
 			world_falchusSpigot = ReflectionUtils.getMethod(World.class, "falchusSpigot");
 			world$falchusSpigot = ReflectionUtils.getClass(packageOb + "World$FalchusSpigot");
 			world$falchusSpigot_getChunkAtAsync = ReflectionUtils.getMethod(world$falchusSpigot, "getChunkAtAsync",
 				Location.class,
 				boolean.class,
-				TaskPriority.class
+				taskPriority
 			);
 		} catch (Exception e) {
 			throw new IllegalStateException("Failed to initialize " + getClass().getSimpleName(), e);
 		}
 	}
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public Promise<Chunk> getChunkAtAsync(@NonNull World world, @NonNull Location location, boolean gen, @NonNull TaskPriority priority) {
 		try {
 			Object spigot = world_falchusSpigot.invoke(world);
+			Object taskPriority = Enum.valueOf((Class<? extends Enum>) this.taskPriority, priority.name());
 
-			return (Promise<Chunk>) world$falchusSpigot_getChunkAtAsync.invoke(spigot,
+			return Promise.from((CompletableFuture<Chunk>) world$falchusSpigot_getChunkAtAsync.invoke(spigot,
 				location,
 				gen,
-				priority
-			);
+				taskPriority
+			));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
