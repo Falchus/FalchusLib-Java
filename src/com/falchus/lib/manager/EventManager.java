@@ -10,6 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.falchus.lib.events.Cancellable;
 import com.falchus.lib.events.Event;
+import com.falchus.lib.events.EventExecutor;
 import com.falchus.lib.events.EventHandler;
 import com.falchus.lib.events.listener.Listener;
 import com.falchus.lib.events.listener.RegisteredListener;
@@ -33,20 +34,10 @@ public class EventManager {
 			Class<? extends Event> clazz = (Class<? extends Event>) params[0];
 			EventHandler handler = method.getAnnotation(EventHandler.class);
 			
-			method.setAccessible(true);
-			
 			List<RegisteredListener> listeners = EventManager.listeners.computeIfAbsent(clazz, k -> new CopyOnWriteArrayList<>());
 			listeners.add(new RegisteredListener(
 				listener,
-				event -> {
-					try {
-						method.invoke(listener,
-							event
-						);
-					} catch (Exception e) {
-						throw new RuntimeException(e);
-					}
-				},
+				EventExecutor.create(listener, method),
 				handler
 			));
 			listeners.sort(Comparator.comparingInt(k -> k.getPriority().ordinal()));

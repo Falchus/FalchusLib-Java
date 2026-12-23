@@ -6,11 +6,13 @@ import com.falchus.lib.events.EventExecutor;
 import com.falchus.lib.events.EventHandler;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 public class RegisteredListener {
 	
 	final Listener listener;
@@ -19,10 +21,7 @@ public class RegisteredListener {
 	final boolean ignoreCancelled;
 	
 	public RegisteredListener(Listener listener, EventExecutor executor, EventHandler handler) {
-		this.listener = listener;
-		this.executor = executor;
-		priority = handler.priority();
-		ignoreCancelled = handler.ignoreCancelled();
+		this(listener, executor, handler.priority(), handler.ignoreCancelled());
 	}
 	
 	public void execute(Event event) {
