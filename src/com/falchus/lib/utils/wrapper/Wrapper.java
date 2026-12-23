@@ -1,12 +1,10 @@
 package com.falchus.lib.utils.wrapper;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
 
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.*;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,19 +27,19 @@ public class Wrapper<T> implements IWrapper<T> {
 	}
 	
 	protected <U> U getFieldValue(@NonNull Field field) {
-		return ReflectionUtils.getFieldValue(handle, field);
+		return field.get(handle);
 	}
 	
 	protected <U> U getFieldValue(@NonNull Field field, @NonNull Class<U> type) {
-		return ReflectionUtils.getFieldValue(handle, field, type);
+		return field.get(handle, type);
 	}
 	
 	protected void setField(@NonNull Field field, Object value) {
-		ReflectionUtils.setField(handle, field, value);
+		field.set(handle, value);
 	}
 	
 	protected void setFirstField(Object value, @NonNull String... names) {
-		ReflectionUtils.setFirstField(handle, value, names);
+		getFirstField(names).set(handle, value);
 	}
 	
 	protected Method getMethod(@NonNull String name, Class<?>... params) {

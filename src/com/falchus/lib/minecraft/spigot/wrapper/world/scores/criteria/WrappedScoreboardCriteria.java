@@ -25,7 +25,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 			return new WrappedScoreboardCriteria(ReflectionUtils.getFirstField(ReflectionUtils.getFirstClass(names),
 				"DUMMY",
 				"b"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -36,7 +36,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 			return new WrappedScoreboardCriteria(ReflectionUtils.getFirstField(ReflectionUtils.getFirstClass(names),
 				"TRIGGER",
 				"c"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -47,7 +47,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 			return new WrappedScoreboardCriteria(ReflectionUtils.getFirstField(ReflectionUtils.getFirstClass(names),
 				"DEATH_COUNT",
 				"d"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -59,7 +59,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 				"PLAYER_KILL_COUNT",
 				"KILL_COUNT_PLAYERS",
 				"e"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -71,7 +71,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 				"TOTAL_KILL_COUNT",
 				"KILL_COUNT_ALL",
 				"f"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -82,7 +82,7 @@ public class WrappedScoreboardCriteria extends SpigotWrapper implements Scoreboa
 			return new WrappedScoreboardCriteria(ReflectionUtils.getFirstField(ReflectionUtils.getFirstClass(names),
 				"HEALTH",
 				"g"
-			).get(null));
+			).get());
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}

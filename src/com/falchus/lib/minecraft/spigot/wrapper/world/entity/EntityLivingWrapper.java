@@ -1,9 +1,10 @@
 package com.falchus.lib.minecraft.spigot.wrapper.world.entity;
 
-import java.lang.reflect.Method;
 import java.util.Set;
 
 import org.bukkit.entity.LivingEntity;
+
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;

@@ -1,9 +1,8 @@
 package com.falchus.lib.minecraft.spigot.utils.version.v1_20_R4;
 
-import java.lang.reflect.Method;
-
 import com.falchus.lib.minecraft.spigot.utils.version.VersionAdapterModern;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 public class VersionAdapter_v1_20_R4 extends VersionAdapterModern {
 	

@@ -1,11 +1,10 @@
 package com.falchus.lib.minecraft.spigot.utils.version.v1_15_R1;
 
-import java.lang.reflect.Method;
-
 import org.bukkit.entity.Damageable;
 
 import com.falchus.lib.minecraft.spigot.utils.version.v1_13_R1.VersionAdapter_v1_13_R1;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 

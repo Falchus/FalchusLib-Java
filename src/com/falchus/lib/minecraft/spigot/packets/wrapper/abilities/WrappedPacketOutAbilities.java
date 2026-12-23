@@ -1,11 +1,11 @@
 package com.falchus.lib.minecraft.spigot.packets.wrapper.abilities;
 
-import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Set;
 
 import com.falchus.lib.minecraft.spigot.wrapper.world.entity.player.PlayerAbilities;
 import com.falchus.lib.utils.builder.ClassInstanceBuilder;
+import com.falchus.lib.utils.reflection.wrappers.Field;
 
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;

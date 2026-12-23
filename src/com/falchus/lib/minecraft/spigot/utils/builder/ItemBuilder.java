@@ -1,6 +1,5 @@
 package com.falchus.lib.minecraft.spigot.utils.builder;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -18,6 +17,7 @@ import com.falchus.lib.interfaces.consumer.TriConsumer;
 import com.falchus.lib.minecraft.spigot.enums.Material;
 import com.falchus.lib.minecraft.spigot.utils.ItemUtils;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Field;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 
@@ -152,7 +152,7 @@ public class ItemBuilder {
 				gameProfile.getProperties().put("textures", new Property("textures", texture));
 				
 				Field gameProfile_profile = ReflectionUtils.getField(meta.getClass(), "profile");
-				ReflectionUtils.setField(meta, gameProfile_profile, gameProfile);
+				gameProfile_profile.set(meta, gameProfile);
 				
 				item.setItemMeta(meta);
 			}

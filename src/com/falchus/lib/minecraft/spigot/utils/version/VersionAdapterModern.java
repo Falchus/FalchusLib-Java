@@ -1,7 +1,6 @@
 package com.falchus.lib.minecraft.spigot.utils.version;
 
 import java.lang.reflect.Array;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +20,7 @@ import com.falchus.lib.minecraft.spigot.wrapper.network.chat.WrappedComponent;
 import com.falchus.lib.minecraft.spigot.wrapper.world.scores.ScoreboardTeam;
 import com.falchus.lib.utils.builder.ClassInstanceBuilder;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 import lombok.SneakyThrows;
@@ -52,7 +52,7 @@ public class VersionAdapterModern extends VersionAdapter_v1_15_R1 {
     }
     @SneakyThrows
     private Object persistentDataType_STRING() {
-    	return ReflectionUtils.getField(persistentDataType(), "STRING").get(null);
+    	return ReflectionUtils.getField(persistentDataType(), "STRING").get();
     }
     private Class<?> persistentDataContainer() {
     	return ReflectionUtils.getClass(packageOb + "persistence.PersistentDataContainer");
@@ -108,14 +108,14 @@ public class VersionAdapterModern extends VersionAdapter_v1_15_R1 {
     }
     @SneakyThrows
     private Object barColor_WHITE() {
-    	return ReflectionUtils.getField(barColor(), "WHITE").get(null);
+    	return ReflectionUtils.getField(barColor(), "WHITE").get();
     }
     private Class<?> barStyle() {
     	return ReflectionUtils.getClass(packageOb + "boss.BarStyle");
     }
     @SneakyThrows
     private Object barStyle_SOLID() {
-    	return ReflectionUtils.getField(barStyle(), "SOLID").get(null);
+    	return ReflectionUtils.getField(barStyle(), "SOLID").get();
     }
     private Class<?> bossFlag() {
     	return ReflectionUtils.getClass(packageOb + "boss.BarFlag");
@@ -134,11 +134,11 @@ public class VersionAdapterModern extends VersionAdapter_v1_15_R1 {
     }
     @SneakyThrows
     private Object packetPlayOutScoreboardTeam$a_ADD() {
-    	return ReflectionUtils.getField(packetPlayOutScoreboardTeam$a(), "ADD").get(null);
+    	return ReflectionUtils.getField(packetPlayOutScoreboardTeam$a(), "ADD").get();
     }
     @SneakyThrows
     private Object packetPlayOutScoreboardTeam$a_REMOVE() {
-    	return ReflectionUtils.getField(packetPlayOutScoreboardTeam$a(), "REMOVE").get(null);
+    	return ReflectionUtils.getField(packetPlayOutScoreboardTeam$a(), "REMOVE").get();
     }
     private Method packetPlayOutScoreboardTeam_createAddOrModifyPacket() {
     	return ReflectionUtils.getMethod(packetPlayOutScoreboardTeam, "createAddOrModifyPacket",

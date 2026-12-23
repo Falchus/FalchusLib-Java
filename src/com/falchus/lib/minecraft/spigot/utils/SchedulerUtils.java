@@ -1,6 +1,5 @@
 package com.falchus.lib.minecraft.spigot.utils;
 
-import java.lang.reflect.Method;
 import java.util.function.Consumer;
 
 import org.bukkit.Bukkit;
@@ -10,6 +9,7 @@ import com.falchus.lib.minecraft.FalchusLibMinecraft;
 import com.falchus.lib.minecraft.enums.Software;
 import com.falchus.lib.minecraft.spigot.FalchusLibMinecraftSpigot;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 import lombok.experimental.UtilityClass;

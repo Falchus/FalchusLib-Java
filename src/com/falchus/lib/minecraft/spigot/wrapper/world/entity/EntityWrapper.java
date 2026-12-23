@@ -1,7 +1,5 @@
 package com.falchus.lib.minecraft.spigot.wrapper.world.entity;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Set;
 
 import com.falchus.lib.minecraft.spigot.enums.Version;
@@ -11,6 +9,8 @@ import com.falchus.lib.minecraft.spigot.wrapper.SpigotWrapper;
 import com.falchus.lib.minecraft.spigot.wrapper.network.chat.WrappedComponent;
 import com.falchus.lib.minecraft.spigot.wrapper.network.syncher.DataWatcher;
 import com.falchus.lib.minecraft.spigot.wrapper.world.AxisAlignedBB;
+import com.falchus.lib.utils.reflection.wrappers.Field;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;

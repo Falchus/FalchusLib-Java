@@ -1,7 +1,5 @@
 package com.falchus.lib.minecraft.spigot.utils.version;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -47,6 +45,7 @@ import com.falchus.lib.minecraft.spigot.wrapper.world.scores.ScoreboardTeam;
 import com.falchus.lib.minecraft.spigot.wrapper.world.scores.WrappedScoreboardTeam;
 import com.falchus.lib.utils.builder.ClassInstanceBuilder;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.*;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 
@@ -183,18 +182,18 @@ public class VersionAdapter implements IVersionAdapter {
 	
 	@SneakyThrows
 	private Object packetPlayOutPlayerInfo$enumPlayerInfoAction_REMOVE_PLAYER() {
-		return ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "REMOVE_PLAYER").get(null);
+		return ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "REMOVE_PLAYER").get();
 	}
 	private Class<?> packetPlayOutTitle$enumTitleAction() {
 		return ReflectionUtils.getClass(packageNms + "PacketPlayOutTitle$EnumTitleAction");
 	}
 	@SneakyThrows
 	private Object packetPlayOutTitle$enumTitleAction_TITLE() {
-		return ReflectionUtils.getField(packetPlayOutTitle$enumTitleAction(), "TITLE").get(null);
+		return ReflectionUtils.getField(packetPlayOutTitle$enumTitleAction(), "TITLE").get();
 	}
 	@SneakyThrows
 	private Object packetPlayOutTitle$enumTitleAction_SUBTITLE() {
-    	return ReflectionUtils.getField(packetPlayOutTitle$enumTitleAction(), "SUBTITLE").get(null);
+    	return ReflectionUtils.getField(packetPlayOutTitle$enumTitleAction(), "SUBTITLE").get();
     }
     private Class<?> craftWorld() {
     	return ReflectionUtils.getClass(packageObc + "CraftWorld");
@@ -390,8 +389,8 @@ public class VersionAdapter implements IVersionAdapter {
             	packageNms + "PacketPlayOutPlayerInfo$EnumPlayerInfoAction",
             	packageNm + "network.protocol.game.ClientboundPlayerInfoUpdatePacket$Action"
             );
-            packetPlayOutPlayerInfo$enumPlayerInfoAction_UPDATE_DISPLAY_NAME = ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "UPDATE_DISPLAY_NAME").get(null);
-            packetPlayOutPlayerInfo$enumPlayerInfoAction_ADD_PLAYER = ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "ADD_PLAYER").get(null);
+            packetPlayOutPlayerInfo$enumPlayerInfoAction_UPDATE_DISPLAY_NAME = ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "UPDATE_DISPLAY_NAME").get();
+            packetPlayOutPlayerInfo$enumPlayerInfoAction_ADD_PLAYER = ReflectionUtils.getField(packetPlayOutPlayerInfo$enumPlayerInfoAction, "ADD_PLAYER").get();
     		
             craftServer = ReflectionUtils.getClass(packageObc + "CraftServer");
             craftServer_getServer = ReflectionUtils.getMethod(craftServer, "getServer");
@@ -858,7 +857,7 @@ public class VersionAdapter implements IVersionAdapter {
         player.setCustomNameVisible(true);
         player.setDisplayName(name);
         
-        ReflectionUtils.setField(ReflectionUtils.getField(GameProfile.class, "name"), name);
+        ReflectionUtils.getField(GameProfile.class, "name").set(profile, name);
 
         refresh(player);
     }
@@ -868,11 +867,14 @@ public class VersionAdapter implements IVersionAdapter {
         String original = PlayerUtils.names.remove(player.getUniqueId());
         if (original == null) return;
 		
+		Object entityPlayer = getEntityPlayer(player);
+		GameProfile profile = getProfile(entityPlayer);
+        
         player.setCustomName(original);
         player.setCustomNameVisible(true);
         player.setDisplayName(original);
 
-        ReflectionUtils.setField(ReflectionUtils.getField(GameProfile.class, "name"), original);
+        ReflectionUtils.getField(GameProfile.class, "name").set(profile, original);
 
         refresh(player);
     }
@@ -1009,7 +1011,7 @@ public class VersionAdapter implements IVersionAdapter {
     @Override
     public Object[] getBiomes() {
     	try {
-            return (Object[]) biomeBase_biomes.get(null);
+            return (Object[]) biomeBase_biomes.get();
     	} catch (Exception e) {
             throw new RuntimeException(e);
         }

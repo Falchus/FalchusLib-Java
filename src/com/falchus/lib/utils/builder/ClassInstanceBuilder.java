@@ -1,11 +1,11 @@
 package com.falchus.lib.utils.builder;
 
-import java.lang.reflect.Constructor;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Constructor;
 
 import lombok.Getter;
 import lombok.NonNull;

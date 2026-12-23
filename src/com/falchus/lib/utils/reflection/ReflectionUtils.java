@@ -1,8 +1,5 @@
 package com.falchus.lib.utils.reflection;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.falchus.lib.utils.reflection.keys.*;
+import com.falchus.lib.utils.reflection.wrappers.*;
 
 import lombok.NonNull;
 import lombok.experimental.UtilityClass;
@@ -68,14 +66,12 @@ public class ReflectionUtils {
         	
         	while (current != null) {
         		try {
-        			Field field = current.getField(name);
-        			field.setAccessible(true);
+        			Field field = new Field(current.getField(name));
         			return Optional.of(field);
         		} catch (NoSuchFieldException ignored) {}
         		
         		try {
-        			Field field = current.getDeclaredField(name);
-        			field.setAccessible(true);
+        			Field field = new Field(current.getDeclaredField(name));
         			return Optional.of(field);
         		} catch (NoSuchFieldException ignored) {}
         		
@@ -92,7 +88,7 @@ public class ReflectionUtils {
     public static Field getFirstField(@NonNull Class<?> clazz, @NonNull String... names) {
     	return firstFields.computeIfAbsent(new FieldKey(clazz, names), k -> {
             for (String name : names) {
-                Field found = getField(clazz, name);
+            	Field found = getField(clazz, name);
                 if (found != null) {
                 	return Optional.of(found);
                 }
@@ -120,91 +116,18 @@ public class ReflectionUtils {
 		);
     }
     
-    @SuppressWarnings("unchecked")
-	public static <T> T getFieldValue(Object instance, @NonNull Field field) {
-    	try {
-    		return (T) field.get(instance);
-    	} catch (Exception e) {
-    		throw new RuntimeException(e);
-    	}
-    }
-    
-	public static <T> T getFieldValue(@NonNull Field field) {
-		return getFieldValue(null, field);
-	}
-	
-	public static <T> T getFieldValue(Object instance, @NonNull Field field, @NonNull Class<T> type) {
-    	try {
-    		return getFieldValue(instance, field);
-    	} catch (Exception e) {
-    		throw new RuntimeException(e);
-    	}
-    }
-    
-	public static <T> T getFieldValue(@NonNull Field field, @NonNull Class<T> type) {
-		return getFieldValue(null, field, type);
-	}
-    
-    public static void setField(Object instance, @NonNull Field field, Object value) {
-        try {
-            field.set(instance, value);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-    
-    public static void setField(Object instance, @NonNull String name, Object value) {
-        try {
-            setField(instance, getField(instance.getClass(), name), value);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-    
-    public static void setField(@NonNull Field field, Object value) {
-    	setField(null, field, value);
-    }
-    
-    public static void setField(@NonNull Class<?> clazz, @NonNull String name, Object value) {
-        try {
-            setField(getField(clazz, name), value);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-    
-    public static void setFirstField(Object instance, Object value, @NonNull String... names) {
-    	setField(instance, getFirstField(instance, names), value);
-    }
-    
-    public static void setFirstField(@NonNull Class<?> clazz, Object value, @NonNull String... names) {
-    	setField(getFirstField(clazz, names), value);
-    }
-    
-    public static void setFirstField(Object instance, @NonNull Set<Class<?>> classes, Object value, @NonNull String... names) {
-    	for (Class<?> clazz : classes) {
-    		try {
-    			setField(instance, getFirstField(clazz, names), value);
-    			return;
-    		} catch (RuntimeException ignored) {}
-    	}
-        throw new RuntimeException("None of the fields exist in classes: " + classes + " - " + String.join(", ", names));
-    }
-    
     public static Method getMethod(@NonNull Class<?> clazz, @NonNull String name, Class<?>... params) {
     	return methods.computeIfAbsent(new MethodKey(clazz, name, params), k -> {
         	Class<?> current = clazz;
         	
         	while (current != null) {
                 try {
-                    Method method = current.getMethod(name, params);
-                    method.setAccessible(true);
+                	Method method = new Method(current.getMethod(name, params));
                     return Optional.of(method);
                 } catch (NoSuchMethodException ignored) {}
                 
                 try {
-                    Method method = current.getDeclaredMethod(name, params);
-                    method.setAccessible(true);
+                	Method method = new Method(current.getDeclaredMethod(name, params));
                     return Optional.of(method);
                 } catch (NoSuchMethodException ignored) {}
                 
@@ -249,20 +172,19 @@ public class ReflectionUtils {
 		);
     }
     
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     public static Constructor<?> getConstructor(@NonNull Class<?> clazz, Class<?>... params) {
     	return constructors.computeIfAbsent(new ConstructorKey(clazz, params), k -> {
         	Class<?> current = clazz;
         	
         	while (current != null) {
                 try {
-                	Constructor<?> ctor = current.getConstructor(params);
-                	ctor.setAccessible(true);
+                	Constructor<?> ctor = new Constructor(current.getConstructor(params));
                     return Optional.of(ctor);
                 } catch (NoSuchMethodException ignored) {}
                 
                 try {
-                	Constructor<?> ctor = current.getDeclaredConstructor(params);
-                	ctor.setAccessible(true);
+                	Constructor<?> ctor = new Constructor(current.getDeclaredConstructor(params));
                     return Optional.of(ctor);
                 } catch (NoSuchMethodException ignored) {}
                 
@@ -331,5 +253,27 @@ public class ReflectionUtils {
     
     public static Class<?> getSuperclass(@NonNull Class<?>... classes) {
     	return getSuperclass(Set.of(classes));
+    }
+
+    public static Field of(java.lang.reflect.Field field) {
+    	return field != null ? fields.computeIfAbsent(
+			new FieldKey(field.getDeclaringClass(), field.getName()),
+			k -> Optional.of(new Field(field))
+		).orElse(null) : null;
+    }
+    
+    public static Method of(java.lang.reflect.Method method) {
+    	return method != null ? methods.computeIfAbsent(
+			new MethodKey(method.getDeclaringClass(), method.getName(), method.getParameterTypes()),
+			k -> Optional.of(new Method(method))
+    	).orElse(null) : null;
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public static Constructor<?> of(java.lang.reflect.Constructor<?> ctor) {
+    	return ctor != null ? constructors.computeIfAbsent(
+			new ConstructorKey(ctor.getDeclaringClass(), ctor.getParameterTypes()),
+			k -> Optional.of(new Constructor(ctor))
+		).orElse(null) : null;
     }
 }

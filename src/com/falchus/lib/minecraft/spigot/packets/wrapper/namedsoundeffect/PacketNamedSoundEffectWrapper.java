@@ -1,9 +1,9 @@
 package com.falchus.lib.minecraft.spigot.packets.wrapper.namedsoundeffect;
 
-import java.lang.reflect.Field;
 import java.util.Set;
 
 import com.falchus.lib.minecraft.spigot.packets.wrapper.PacketWrapper;
+import com.falchus.lib.utils.reflection.wrappers.Field;
 
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;

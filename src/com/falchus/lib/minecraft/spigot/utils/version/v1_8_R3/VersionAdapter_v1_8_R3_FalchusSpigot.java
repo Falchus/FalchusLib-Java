@@ -4,6 +4,8 @@ import com.falchus.lib.enums.TaskPriority;
 import com.falchus.lib.minecraft.spigot.utils.version.VersionAdapter;
 import com.falchus.lib.task.Promise;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
+
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
@@ -11,7 +13,6 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-import java.lang.reflect.Method;
 import java.util.concurrent.CompletableFuture;
 
 @FieldDefaults(level = AccessLevel.PROTECTED)

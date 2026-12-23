@@ -1,6 +1,5 @@
 package com.falchus.lib.minecraft.spigot.wrapper.network.protocol.status;
 
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +9,7 @@ import com.falchus.lib.minecraft.spigot.enums.Version;
 import com.falchus.lib.minecraft.spigot.utils.ServerUtils;
 import com.falchus.lib.minecraft.spigot.wrapper.SpigotWrapper;
 import com.falchus.lib.minecraft.spigot.wrapper.network.chat.Component;
+import com.falchus.lib.utils.reflection.wrappers.Field;
 import com.mojang.authlib.GameProfile;
 
 import lombok.NonNull;

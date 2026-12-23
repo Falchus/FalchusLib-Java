@@ -1,6 +1,5 @@
 package com.falchus.lib.minecraft.spigot.wrapper.world.scores;
 
-import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -14,6 +13,7 @@ import com.falchus.lib.minecraft.spigot.wrapper.network.chat.WrappedComponent;
 import com.falchus.lib.minecraft.spigot.wrapper.world.scores.criteria.ScoreboardCriteria;
 import com.falchus.lib.utils.builder.ClassInstanceBuilder;
 import com.falchus.lib.utils.reflection.ReflectionUtils;
+import com.falchus.lib.utils.reflection.wrappers.Method;
 
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
