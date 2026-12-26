@@ -84,7 +84,7 @@ public class VersionAdapter_v1_13_R1 extends VersionAdapter_v1_9_R1 {
 	}
 	
     @Override
-    public void sendTablist(@NonNull Player player, List<String> header, List<String> footer, String name) {
+    public void sendTablist(@NonNull Player player, List<String> header, List<String> footer) {
     	try {
     	    String headerText = header != null ? String.join("\n", header) : "";
     	    String footerText = footer != null ? String.join("\n", footer) : "";
@@ -93,7 +93,6 @@ public class VersionAdapter_v1_13_R1 extends VersionAdapter_v1_9_R1 {
             	headerText,
             	footerText
             );
-            player.setPlayerListName(name);
     	} catch (Exception e) {
             throw new RuntimeException(e);
         }

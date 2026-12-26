@@ -99,7 +99,7 @@ public interface IVersionAdapter {
 	/**
 	 * Sends a tablist to a player.
 	 */
-	void sendTablist(@NonNull Player player, List<String> header, List<String> footer, String name);
+	void sendTablist(@NonNull Player player, List<String> header, List<String> footer);
 	
 	/**
 	 * Sends a bossbar to a player.

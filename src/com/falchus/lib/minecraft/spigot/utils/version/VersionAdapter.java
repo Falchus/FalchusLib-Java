@@ -647,14 +647,13 @@ public class VersionAdapter implements IVersionAdapter {
     }
     
     @Override
-    public void sendTablist(@NonNull Player player, List<String> header, List<String> footer, String name) {
+    public void sendTablist(@NonNull Player player, List<String> header, List<String> footer) {
 	    String headerText = header != null ? String.join("\n", header) : "";
 	    String footerText = footer != null ? String.join("\n", footer) : "";
 
 	    IPacketWrapper packet = new WrappedPacketOutPlayerListHeaderFooter(headerText, footerText);
         
         PlayerUtils.sendPacket(player, packet);
-        player.setPlayerListName(name);
     }
     
     @Override

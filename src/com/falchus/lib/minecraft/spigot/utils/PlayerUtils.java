@@ -52,8 +52,8 @@ public class PlayerUtils {
 	/**
 	 * Sends a tablist to a player.
 	 */
-	public static void sendTablist(@NonNull Player player, List<String> header, List<String> footer, String name) {
-		VersionProvider.get().sendTablist(player, header, footer, name);
+	public static void sendTablist(@NonNull Player player, List<String> header, List<String> footer) {
+		VersionProvider.get().sendTablist(player, header, footer);
 	}
 	
 	/**
