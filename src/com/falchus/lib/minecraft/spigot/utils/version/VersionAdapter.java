@@ -1094,7 +1094,7 @@ public class VersionAdapter implements IVersionAdapter {
     public Object getNmsBiome(Biome biome) {
         try {
     		return biomeBase_getBiome.invoke(null,
-    			getNmsBiome(biome) // TODO: wtf???
+				getBiomeId(biome)
     		);
         } catch (Exception e) {
             throw new RuntimeException(e);
